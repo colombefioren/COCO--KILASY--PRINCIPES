@@ -30,8 +30,8 @@ deliberate exceptions. Each has its own commit and its own tests.
 
 ## Open
 
-- **The clock of the database and of the application can differ** for the creation dates written by the schema
-  defaults (`created_at`, `started_at DEFAULT now()`). Nothing reads them yet.
+- **The clock of the database and of the application can differ** for the creation date written by the schema
+  default (`exercise.created_at DEFAULT now()`). Nothing reads it yet.
 - **`ViewTranscript` reads all the exercises and all the submissions of a student**, then joins them in memory. It is
-  three queries for any number of exercises. A student with thousands of exercises would need a paged read.
+  four queries for any number of exercises. A student with thousands of exercises would need a paged read.
 - **No authentication and no authorization**: the student or teacher id comes in the body, as in the first version.
