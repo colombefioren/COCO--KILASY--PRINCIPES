@@ -17,6 +17,9 @@ public interface SubmissionRepository {
 
     Optional<Submission> findById(long id);
 
+    /** Every submission of every student, in no particular order. */
+    List<Submission> findAll();
+
     /** Every submission of this student, in no particular order. */
     List<Submission> findByStudent(long studentId);
 

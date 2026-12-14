@@ -54,6 +54,11 @@ public class JdbcSubmissionRepository implements SubmissionRepository {
     }
 
     @Override
+    public List<Submission> findAll() {
+        return jdbcTemplate.query("SELECT * FROM submission", MAPPER);
+    }
+
+    @Override
     public List<Submission> findByStudent(long studentId) {
         return jdbcTemplate.query("SELECT * FROM submission WHERE student_id = ?", MAPPER, studentId);
     }
