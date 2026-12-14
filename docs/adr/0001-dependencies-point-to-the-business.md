@@ -30,7 +30,8 @@ a database, and a use case could not be read without understanding SQL.
 
 ## Consequences
 
-- More files (about twice as many) and more lines to write: this is the price of the change cost. Renaming
+- More files and more lines to write: the production code went from 16 files and 893 lines to 38 files and 1,462
+  lines. This is the price of the change cost. Renaming
   `raw_points` now touches 1 class instead of 3, `max_points` 1 instead of 4, `duration_minutes` 1 instead of 4.
 - The use cases are tested in milliseconds with in-memory ports and a fixed clock.
 - The application layer still imports the `@Service` annotation of Spring. It is a label, not a dependency on a

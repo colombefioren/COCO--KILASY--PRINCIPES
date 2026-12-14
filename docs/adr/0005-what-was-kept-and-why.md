@@ -12,8 +12,8 @@
 - **`Exercise` is serialized directly by `GET /exercises`.** The public JSON follows the names of the domain record.
   A dedicated response type would decouple them, but there is only one client so far and the golden master pins the
   shape. Revisit it the day the domain needs a name that the API must not change.
-- **No `web` package and no hexagonal naming.** The controllers stay in `hei.school`: moving them would change
-  twenty imports and no dependency. The architecture of the next chapter can decide.
+- **No `web` package and no hexagonal naming.** The controllers stay in `hei.school`: moving them would rename a package
+  and change imports, but no dependency. The architecture of the next chapter can decide.
 - **The CSV prints the submission date through `java.sql.Timestamp`.** It reproduces the text of the first version
   (`2026-11-09 18:00:00.0`) that the registrar's Excel macros read.
 

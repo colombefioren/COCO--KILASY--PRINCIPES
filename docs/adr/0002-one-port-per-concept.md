@@ -18,7 +18,7 @@ own table. The clients that need both (`StartExercise`, `SubmitExercise`, `ViewT
 - **One interface per method.** `findAll`, `findById` and `create` are always wanted by different clients, but a
   one-method interface for each would multiply the files without a client that needs them separately: the question
   "does this abstraction answer a real need?" gets the answer no.
-- **Split `SubmissionRepository`.** Its five methods (`existsFor`, `save`, `findById`, `findByStudent`, `findAll`,
+- **Split `SubmissionRepository`.** Its six methods (`existsFor`, `save`, `findById`, `findByStudent`, `findAll`,
   `saveGrade`) are all about the same table and the same reason to change. Nobody uses only one half of them.
 
 ## Consequences
