@@ -1,6 +1,5 @@
 package hei.school;
 
-import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import hei.school.application.CreateExercise;
 import hei.school.application.ExerciseRepository;
 import hei.school.application.StartExercise;
 import hei.school.domain.Exercise;
@@ -23,6 +23,9 @@ public class ExerciseController {
 
     @Autowired
     private ExerciseRepository exercises;
+
+    @Autowired
+    private CreateExercise createExercise;
 
     @Autowired
     private StartExercise startExercise;
@@ -43,53 +46,21 @@ public class ExerciseController {
 
     @PostMapping("/exercises")
     public ResponseEntity<?> create(@RequestBody Map<String, Object> body) {
-        String title = (String) body.get("title");
-        if (title == null || title.trim().isEmpty()) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Le titre est obligatoire"));
-        }
-        if (body.get("deadline") == null && body.get("durationMinutes") == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Il faut une échéance (format AAAA-MM-JJ), une durée en minutes, ou les deux"));
-        }
-        LocalDate deadline = null;
-        if (body.get("deadline") != null) {
-            try {
-                deadline = LocalDate.parse((String) body.get("deadline"));
-            } catch (Exception ex) {
-                return ResponseEntity.badRequest().body(Map.of("error", "L'échéance doit être au format AAAA-MM-JJ"));
-            }
-            if (deadline.isBefore(LocalDate.now())) {
-                return ResponseEntity.badRequest().body(Map.of("error", "L'échéance doit être dans le futur"));
-            }
-        }
-        Integer durationMinutes = null;
-        if (body.get("durationMinutes") != null) {
-            durationMinutes = ((Number) body.get("durationMinutes")).intValue();
-            if (durationMinutes <= 0) {
-                return ResponseEntity.badRequest().body(Map.of("error", "La durée doit être positive"));
-            }
-        }
-        double maxPoints = 20;
-        if (body.get("maxPoints") != null) {
-            maxPoints = ((Number) body.get("maxPoints")).doubleValue();
-        }
-        if (maxPoints <= 0) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Le barème doit être positif"));
-        }
-        // TODO: get the logged-in teacher once authentication exists
-        long teacherId = 1;
-        if (body.get("teacherId") != null) {
-            teacherId = ((Number) body.get("teacherId")).longValue();
-        }
-
-        long id = exercises.create(teacherId, title, (String) body.get("description"), maxPoints, deadline, durationMinutes);
+        Exercise created = createExercise.create(new CreateExercise.Draft(
+                (String) body.get("title"),
+                (String) body.get("description"),
+                body.get("deadline") == null ? null : body.get("deadline").toString(),
+                body.get("durationMinutes") == null ? null : ((Number) body.get("durationMinutes")).intValue(),
+                body.get("maxPoints") == null ? null : ((Number) body.get("maxPoints")).doubleValue(),
+                body.get("teacherId") == null ? null : ((Number) body.get("teacherId")).longValue()));
 
         Map<String, Object> result = new HashMap<>();
-        result.put("id", id);
-        result.put("title", title);
-        result.put("maxPoints", maxPoints);
-        result.put("deadline", deadline);
-        result.put("durationMinutes", durationMinutes);
-        System.out.println("Nouvel exercice créé : " + title + " (id " + id + ")");
+        result.put("id", created.id());
+        result.put("title", created.title());
+        result.put("maxPoints", created.maxPoints());
+        result.put("deadline", created.deadline());
+        result.put("durationMinutes", created.durationMinutes());
+        System.out.println("Nouvel exercice créé : " + created.title() + " (id " + created.id() + ")");
         return ResponseEntity.status(201).body(result);
     }
 
