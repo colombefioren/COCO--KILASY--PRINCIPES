@@ -17,6 +17,8 @@ public class EmailGradeNotifier implements GradeNotifier {
 
     private static final Logger log = LoggerFactory.getLogger(EmailGradeNotifier.class);
 
+    private static final String SENDER = "notes@kilasy.test";
+
     private final JavaMailSender mailSender;
 
     public EmailGradeNotifier(JavaMailSender mailSender) {
@@ -25,20 +27,28 @@ public class EmailGradeNotifier implements GradeNotifier {
 
     @Override
     public void send(GradePublished event) {
-        String firstName = event.studentName().split(" ")[0];
+        mailSender.send(messageFor(event));
+        log.info("Email de note envoyé à {}", event.email());
+    }
+
+    /** The email announcing a grade: who it goes to and what it says. */
+    private static SimpleMailMessage messageFor(GradePublished event) {
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom("notes@kilasy.test");
+        message.setFrom(SENDER);
         message.setTo(event.email());
         message.setSubject("Kilasy : nouvelle note pour " + event.exerciseTitle());
+        message.setText(textFor(event));
+        return message;
+    }
+
+    private static String textFor(GradePublished event) {
+        String firstName = event.studentName().split(" ")[0];
         String text = "Bonjour " + firstName + ",\n\n"
                 + "Ta note pour « " + event.exerciseTitle() + " » est disponible : " + event.grade() + "/20.\n";
         if (event.feedback() != null && !event.feedback().isBlank()) {
             text += "\nCommentaire de l'enseignant : " + event.feedback() + "\n";
         }
-        text += "\nL'équipe Kilasy";
-        message.setText(text);
-        mailSender.send(message);
-        log.info("Email de note envoyé à {}", event.email());
+        return text + "\nL'équipe Kilasy";
     }
 
     @Override
