@@ -3,9 +3,11 @@ package hei.school.application;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.ToLongFunction;
 
 import org.springframework.stereotype.Service;
 
@@ -34,26 +36,30 @@ public class ExportGrades {
 
     /** The rows ordered by student name, then by deadline of the exercise. */
     public List<Row> rows() {
-        List<Student> orderedStudents = students.findAll();
-        List<Exercise> orderedExercises = exercises.findAll();
-        Map<Long, Student> studentById = new HashMap<>();
-        Map<Long, Integer> studentRank = new HashMap<>();
-        for (int i = 0; i < orderedStudents.size(); i++) {
-            studentById.put(orderedStudents.get(i).id(), orderedStudents.get(i));
-            studentRank.put(orderedStudents.get(i).id(), i);
-        }
-        Map<Long, Exercise> exerciseById = new HashMap<>();
-        Map<Long, Integer> exerciseRank = new HashMap<>();
-        for (int i = 0; i < orderedExercises.size(); i++) {
-            exerciseById.put(orderedExercises.get(i).id(), orderedExercises.get(i));
-            exerciseRank.put(orderedExercises.get(i).id(), i);
-        }
+        Map<Long, Student> studentById = indexById(students.findAll(), Student::id);
+        Map<Long, Exercise> exerciseById = indexById(exercises.findAll(), Exercise::id);
+        Map<Long, Integer> studentRank = positionsOf(studentById);
+        Map<Long, Integer> exerciseRank = positionsOf(exerciseById);
 
         return submissions.findAll().stream()
                 .sorted(Comparator.<Submission>comparingInt(s -> studentRank.get(s.studentId()))
                         .thenComparingInt(s -> exerciseRank.get(s.exerciseId())))
                 .map(s -> rowOf(s, studentById.get(s.studentId()), exerciseById.get(s.exerciseId())))
                 .toList();
+    }
+
+    /** The items by id, in the order they come, which is the order the database gave. */
+    private static <T> Map<Long, T> indexById(List<T> items, ToLongFunction<T> idOf) {
+        Map<Long, T> byId = new LinkedHashMap<>();
+        items.forEach(item -> byId.put(idOf.applyAsLong(item), item));
+        return byId;
+    }
+
+    /** Where each id comes in the order of the map: 0 for the first, 1 for the second... */
+    private static Map<Long, Integer> positionsOf(Map<Long, ?> orderedById) {
+        Map<Long, Integer> positions = new HashMap<>();
+        orderedById.keySet().forEach(id -> positions.put(id, positions.size()));
+        return positions;
     }
 
     private static Row rowOf(Submission submission, Student student, Exercise exercise) {
