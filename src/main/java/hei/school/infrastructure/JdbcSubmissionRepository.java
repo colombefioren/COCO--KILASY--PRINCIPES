@@ -2,15 +2,28 @@ package hei.school.infrastructure;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import hei.school.application.SubmissionRepository;
+import hei.school.domain.Submission;
 
 /** Adapter: PostgreSQL through JDBC. The only place that knows the columns of the submission table. */
 @Repository
 public class JdbcSubmissionRepository implements SubmissionRepository {
+
+    private static final RowMapper<Submission> MAPPER = (rs, i) -> new Submission(
+            rs.getLong("id"),
+            rs.getLong("exercise_id"),
+            rs.getLong("student_id"),
+            rs.getString("content"),
+            rs.getString("repo_url"),
+            rs.getTimestamp("submitted_at").toLocalDateTime(),
+            rs.getBigDecimal("raw_points"),
+            rs.getString("feedback"));
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -32,5 +45,10 @@ public class JdbcSubmissionRepository implements SubmissionRepository {
                 "INSERT INTO submission (exercise_id, student_id, content, repo_url, submitted_at) "
                         + "VALUES (?, ?, ?, ?, ?) RETURNING id",
                 Long.class, exerciseId, studentId, content, repoUrl, Timestamp.valueOf(submittedAt));
+    }
+
+    @Override
+    public Optional<Submission> findById(long id) {
+        return jdbcTemplate.query("SELECT * FROM submission WHERE id = ?", MAPPER, id).stream().findFirst();
     }
 }

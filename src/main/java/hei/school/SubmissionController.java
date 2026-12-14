@@ -10,7 +10,9 @@ import java.util.Map;
 import hei.school.application.GradeNotifications;
 import hei.school.application.GradePublished;
 import hei.school.application.SubmitExercise;
+import hei.school.application.ViewSubmission;
 import hei.school.domain.GradeRules;
+import hei.school.domain.Submission;
 import hei.school.domain.SubmissionWindow;
 import hei.school.infrastructure.JdbcExerciseRepository;
 
@@ -32,6 +34,9 @@ public class SubmissionController {
 
     @Autowired
     private SubmitExercise submitExercise;
+
+    @Autowired
+    private ViewSubmission viewSubmission;
 
     @Autowired
     private GradeNotifications gradeNotifications;
@@ -56,30 +61,21 @@ public class SubmissionController {
 
     @GetMapping("/submissions/{id}")
     public ResponseEntity<?> get(@PathVariable long id) {
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                "SELECT s.*, e.title, e.deadline, e.duration_minutes, e.max_points FROM submission s JOIN exercise e ON e.id = s.exercise_id WHERE s.id = ?",
-                id);
-        if (rows.isEmpty()) {
-            return ResponseEntity.status(404).body(Map.of("error", "Soumission introuvable"));
-        }
-        Map<String, Object> row = rows.get(0);
-        SubmissionWindow window = JdbcExerciseRepository.windowOf(row);
-        LocalDateTime submittedAt = ((Timestamp) row.get("submitted_at")).toLocalDateTime();
+        ViewSubmission.View view = viewSubmission.view(id);
+        Submission submission = view.submission();
 
         Map<String, Object> result = new HashMap<>();
-        result.put("id", row.get("id"));
-        result.put("exercise", row.get("title"));
-        result.put("studentId", row.get("student_id"));
-        result.put("content", row.get("content"));
-        result.put("repoUrl", row.get("repo_url"));
-        result.put("submittedAt", submittedAt);
-        result.put("late", window.isLate(submittedAt));
-        if (row.get("raw_points") != null) {
-            BigDecimal raw = (BigDecimal) row.get("raw_points");
-            BigDecimal max = (BigDecimal) row.get("max_points");
-            result.put("rawPoints", raw.doubleValue());
-            result.put("grade", GradeRules.penalizedGrade(raw, max, window, submittedAt).doubleValue());
-            result.put("feedback", row.get("feedback"));
+        result.put("id", submission.id());
+        result.put("exercise", view.exerciseTitle());
+        result.put("studentId", submission.studentId());
+        result.put("content", submission.content());
+        result.put("repoUrl", submission.repoUrl());
+        result.put("submittedAt", submission.submittedAt());
+        result.put("late", view.late());
+        if (submission.isGraded()) {
+            result.put("rawPoints", submission.rawPoints().doubleValue());
+            result.put("grade", view.grade().orElseThrow().doubleValue());
+            result.put("feedback", submission.feedback());
         }
         return ResponseEntity.ok(result);
     }
