@@ -2,14 +2,6 @@ package hei.school.web;
 
 import static hei.school.web.RequestChecks.required;
 
-import java.util.HashMap;
-import java.util.Map;
-
-import hei.school.application.GradeSubmission;
-import hei.school.application.SubmitExercise;
-import hei.school.application.ViewSubmission;
-import hei.school.domain.Submission;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +10,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import hei.school.application.GradeSubmission;
+import hei.school.application.SubmitExercise;
+import hei.school.application.ViewSubmission;
 
 @RestController
 public class SubmissionController {
@@ -32,53 +28,23 @@ public class SubmissionController {
     private ViewSubmission viewSubmission;
 
     @PostMapping("/exercises/{id}/submissions")
-    public ResponseEntity<?> submit(@PathVariable long id, @RequestBody SubmitRequest request) {
+    public ResponseEntity<SubmissionReceivedJson> submit(@PathVariable long id, @RequestBody SubmitRequest request) {
         long studentId = required(request.studentId(), "studentId");
 
         SubmitExercise.Receipt receipt = submitExercise.submit(id, studentId, request.content(), request.repoUrl());
 
-        Map<String, Object> result = new HashMap<>();
-        result.put("id", receipt.submissionId());
-        result.put("submittedAt", receipt.submittedAt());
-        result.put("late", receipt.late());
-        result.put("message", receipt.late() ? "Soumission enregistrée, mais en retard" : "Soumission enregistrée");
-        return ResponseEntity.status(201).body(result);
+        return ResponseEntity.status(201).body(SubmissionReceivedJson.of(receipt));
     }
 
     @GetMapping("/submissions/{id}")
-    public ResponseEntity<?> get(@PathVariable long id) {
-        ViewSubmission.View view = viewSubmission.view(id);
-        Submission submission = view.submission();
-
-        Map<String, Object> result = new HashMap<>();
-        result.put("id", submission.id());
-        result.put("exercise", view.exerciseTitle());
-        result.put("studentId", submission.studentId());
-        result.put("content", submission.content());
-        result.put("repoUrl", submission.repoUrl());
-        result.put("submittedAt", submission.submittedAt());
-        result.put("late", view.late());
-        if (submission.isGraded()) {
-            result.put("rawPoints", submission.rawPoints().doubleValue());
-            result.put("grade", view.grade().orElseThrow().doubleValue());
-            result.put("feedback", submission.feedback());
-        }
-        return ResponseEntity.ok(result);
+    public SubmissionDetailJson get(@PathVariable long id) {
+        return SubmissionDetailJson.of(viewSubmission.view(id));
     }
 
     @PutMapping("/submissions/{id}/grade")
-    public ResponseEntity<?> grade(@PathVariable long id, @RequestBody GradeRequest request) {
+    public SubmissionGradedJson grade(@PathVariable long id, @RequestBody GradeRequest request) {
         double points = required(request.points(), "points");
 
-        GradeSubmission.Graded graded = gradeSubmission.grade(id, points, request.feedback());
-
-        Map<String, Object> result = new HashMap<>();
-        result.put("id", graded.submissionId());
-        result.put("rawPoints", graded.rawPoints());
-        result.put("maxPoints", graded.maxPoints());
-        result.put("grade", graded.grade());
-        result.put("late", graded.late());
-        result.put("feedback", graded.feedback());
-        return ResponseEntity.ok(result);
+        return SubmissionGradedJson.of(gradeSubmission.grade(id, points, request.feedback()));
     }
 }
