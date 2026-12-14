@@ -12,4 +12,14 @@ public interface StudentRepository {
     List<Student> findAll();
 
     Optional<Student> findById(long id);
+
+    /** The student, or a refused request when it does not exist. */
+    default Student getById(long id) {
+        return findById(id).orElseThrow(() -> new NotFoundException("Étudiant introuvable"));
+    }
+
+    /** Refuses the request when the student does not exist. */
+    default void requireExisting(long id) {
+        getById(id);
+    }
 }

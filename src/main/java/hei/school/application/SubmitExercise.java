@@ -39,9 +39,8 @@ public class SubmitExercise {
 
     public Receipt submit(long exerciseId, long studentId, String content, String repoUrl) {
         requireCodeOrGithubLink(content, repoUrl);
-        Exercise exercise = exercises.findById(exerciseId)
-                .orElseThrow(() -> new NotFoundException("Exercice introuvable"));
-        students.findById(studentId).orElseThrow(() -> new NotFoundException("Étudiant introuvable"));
+        Exercise exercise = exercises.getById(exerciseId);
+        students.requireExisting(studentId);
         if (submissions.existsFor(exerciseId, studentId)) {
             throw new ConflictException("Cet étudiant a déjà soumis cet exercice");
         }

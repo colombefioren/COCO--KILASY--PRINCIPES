@@ -31,12 +31,11 @@ public class StartExercise {
     }
 
     public Started start(long exerciseId, long studentId) {
-        Exercise exercise = exercises.findById(exerciseId)
-                .orElseThrow(() -> new NotFoundException("Exercice introuvable"));
+        Exercise exercise = exercises.getById(exerciseId);
         if (!exercise.window().isTimed()) {
             throw new InvalidInputException("Cet exercice n'est pas minuté");
         }
-        students.findById(studentId).orElseThrow(() -> new NotFoundException("Étudiant introuvable"));
+        students.requireExisting(studentId);
 
         Optional<LocalDateTime> alreadyStarted = starts.find(exerciseId, studentId);
         LocalDateTime startedAt = alreadyStarted.orElseGet(() -> LocalDateTime.now(clock));

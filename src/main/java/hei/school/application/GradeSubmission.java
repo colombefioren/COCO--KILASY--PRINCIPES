@@ -38,8 +38,7 @@ public class GradeSubmission {
     }
 
     public Graded grade(long submissionId, double points, String feedback) {
-        Submission submission = submissions.findById(submissionId)
-                .orElseThrow(() -> new NotFoundException("Soumission introuvable"));
+        Submission submission = submissions.getById(submissionId);
         Exercise exercise = exercises.findById(submission.exerciseId()).orElseThrow(
                 () -> new IllegalStateException("Submission " + submissionId + " refers to an unknown exercise"));
         if (points < 0 || points > exercise.maxPoints()) {

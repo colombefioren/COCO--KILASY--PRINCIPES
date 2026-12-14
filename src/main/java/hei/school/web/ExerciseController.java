@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import hei.school.application.CreateExercise;
 import hei.school.application.ExerciseRepository;
-import hei.school.application.NotFoundException;
 import hei.school.application.StartExercise;
 import hei.school.domain.Exercise;
 
@@ -41,8 +40,7 @@ public class ExerciseController {
 
     @GetMapping("/exercises/{id}")
     public ExerciseJson get(@PathVariable long id) {
-        return exercises.findById(id).map(ExerciseJson::of)
-                .orElseThrow(() -> new NotFoundException("Exercice introuvable"));
+        return ExerciseJson.of(exercises.getById(id));
     }
 
     @PostMapping("/exercises")

@@ -17,6 +17,11 @@ public interface SubmissionRepository {
 
     Optional<Submission> findById(long id);
 
+    /** The submission, or a refused request when it does not exist. */
+    default Submission getById(long id) {
+        return findById(id).orElseThrow(() -> new NotFoundException("Soumission introuvable"));
+    }
+
     /** Every submission of every student, in no particular order. */
     List<Submission> findAll();
 

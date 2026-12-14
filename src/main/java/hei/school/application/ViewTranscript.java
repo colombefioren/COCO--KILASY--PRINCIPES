@@ -69,7 +69,7 @@ public class ViewTranscript {
     }
 
     public Transcript of(long studentId) {
-        Student student = students.findById(studentId).orElseThrow(() -> new NotFoundException("Étudiant introuvable"));
+        Student student = students.getById(studentId);
         Map<Long, Submission> submissionByExercise = submissions.findByStudent(studentId).stream()
                 .collect(Collectors.toMap(Submission::exerciseId, Function.identity()));
 

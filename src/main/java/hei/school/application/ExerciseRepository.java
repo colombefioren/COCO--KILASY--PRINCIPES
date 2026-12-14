@@ -13,6 +13,11 @@ public interface ExerciseRepository {
 
     Optional<Exercise> findById(long id);
 
+    /** The exercise, or a refused request when it does not exist. */
+    default Exercise getById(long id) {
+        return findById(id).orElseThrow(() -> new NotFoundException("Exercice introuvable"));
+    }
+
     long create(long teacherId, String title, String description, double maxPoints,
                 LocalDate deadline, Integer durationMinutes);
 }
