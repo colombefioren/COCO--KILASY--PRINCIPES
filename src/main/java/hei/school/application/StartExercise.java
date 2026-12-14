@@ -18,10 +18,12 @@ public class StartExercise {
 
     private final ExerciseRepository exercises;
     private final StudentRepository students;
+    private final ExerciseStartRepository starts;
 
-    public StartExercise(ExerciseRepository exercises, StudentRepository students) {
+    public StartExercise(ExerciseRepository exercises, StudentRepository students, ExerciseStartRepository starts) {
         this.exercises = exercises;
         this.students = students;
+        this.starts = starts;
     }
 
     public Started start(long exerciseId, long studentId) {
@@ -32,10 +34,10 @@ public class StartExercise {
         }
         students.findById(studentId).orElseThrow(() -> new NotFoundException("Étudiant introuvable"));
 
-        Optional<LocalDateTime> alreadyStarted = exercises.findStart(exerciseId, studentId);
+        Optional<LocalDateTime> alreadyStarted = starts.find(exerciseId, studentId);
         LocalDateTime startedAt = alreadyStarted.orElseGet(LocalDateTime::now);
         if (alreadyStarted.isEmpty()) {
-            exercises.start(exerciseId, studentId, startedAt);
+            starts.save(exerciseId, studentId, startedAt);
         }
         return new Started(alreadyStarted.isEmpty(), exerciseId, studentId, startedAt,
                 exercise.durationMinutes(), exercise.window().endsAt(startedAt));

@@ -55,11 +55,14 @@ public class ViewTranscript {
     private final StudentRepository students;
     private final ExerciseRepository exercises;
     private final SubmissionRepository submissions;
+    private final ExerciseStartRepository starts;
 
-    public ViewTranscript(StudentRepository students, ExerciseRepository exercises, SubmissionRepository submissions) {
+    public ViewTranscript(StudentRepository students, ExerciseRepository exercises, SubmissionRepository submissions,
+                          ExerciseStartRepository starts) {
         this.students = students;
         this.exercises = exercises;
         this.submissions = submissions;
+        this.starts = starts;
     }
 
     public Transcript of(long studentId) {
@@ -82,7 +85,7 @@ public class ViewTranscript {
         }
         Submission handedIn = submission.get();
         Optional<Long> minutesUsed = exercise.window().isTimed()
-                ? exercises.findStart(exercise.id(), studentId).map(start -> minutesBetween(start, handedIn.submittedAt()))
+                ? starts.find(exercise.id(), studentId).map(start -> minutesBetween(start, handedIn.submittedAt()))
                 : Optional.empty();
         if (!handedIn.isGraded()) {
             return new Line(exercise, Status.WAITING_FOR_CORRECTION, submission, handedIn.isLate(exercise),

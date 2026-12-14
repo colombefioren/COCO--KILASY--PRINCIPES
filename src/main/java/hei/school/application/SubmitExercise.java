@@ -24,11 +24,14 @@ public class SubmitExercise {
     private final ExerciseRepository exercises;
     private final StudentRepository students;
     private final SubmissionRepository submissions;
+    private final ExerciseStartRepository starts;
 
-    public SubmitExercise(ExerciseRepository exercises, StudentRepository students, SubmissionRepository submissions) {
+    public SubmitExercise(ExerciseRepository exercises, StudentRepository students, SubmissionRepository submissions,
+                          ExerciseStartRepository starts) {
         this.exercises = exercises;
         this.students = students;
         this.submissions = submissions;
+        this.starts = starts;
     }
 
     public Receipt submit(long exerciseId, long studentId, String content, String repoUrl) {
@@ -51,7 +54,7 @@ public class SubmitExercise {
     }
 
     private void requireStartedAndNotOver(long exerciseId, long studentId, SubmissionWindow window, LocalDateTime now) {
-        Optional<LocalDateTime> startedAt = exercises.findStart(exerciseId, studentId);
+        Optional<LocalDateTime> startedAt = starts.find(exerciseId, studentId);
         if (startedAt.isEmpty()) {
             throw new UnprocessableException("Cet exercice est minuté : démarrez-le avec POST /exercises/"
                     + exerciseId + "/start avant de soumettre");

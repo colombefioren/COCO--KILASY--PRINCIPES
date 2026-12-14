@@ -1,9 +1,7 @@
 package hei.school.infrastructure;
 
 import java.sql.Date;
-import java.sql.Timestamp;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -56,17 +54,5 @@ public class JdbcExerciseRepository implements ExerciseRepository {
                         + "VALUES (?, ?, ?, ?, ?, ?) RETURNING id",
                 Long.class, teacherId, title, description, maxPoints,
                 deadline == null ? null : Date.valueOf(deadline), durationMinutes);
-    }
-
-    @Override
-    public Optional<LocalDateTime> findStart(long exerciseId, long studentId) {
-        return jdbcTemplate.query("SELECT started_at FROM exercise_start WHERE exercise_id = ? AND student_id = ?",
-                (rs, i) -> rs.getTimestamp("started_at").toLocalDateTime(), exerciseId, studentId).stream().findFirst();
-    }
-
-    @Override
-    public void start(long exerciseId, long studentId, LocalDateTime startedAt) {
-        jdbcTemplate.update("INSERT INTO exercise_start (exercise_id, student_id, started_at) VALUES (?, ?, ?)",
-                exerciseId, studentId, Timestamp.valueOf(startedAt));
     }
 }
