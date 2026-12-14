@@ -25,8 +25,7 @@ public class ViewSubmission {
 
     public View view(long submissionId) {
         Submission submission = submissions.getById(submissionId);
-        Exercise exercise = exercises.findById(submission.exerciseId()).orElseThrow(
-                () -> new IllegalStateException("Submission " + submissionId + " refers to an unknown exercise"));
+        Exercise exercise = exercises.getById(submission.exerciseId());
         Optional<BigDecimal> grade = submission.isGraded()
                 ? Optional.of(submission.penalizedGrade(exercise))
                 : Optional.empty();

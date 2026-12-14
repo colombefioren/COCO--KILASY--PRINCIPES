@@ -39,8 +39,7 @@ public class GradeSubmission {
 
     public Graded grade(long submissionId, double points, String feedback) {
         Submission submission = submissions.getById(submissionId);
-        Exercise exercise = exercises.findById(submission.exerciseId()).orElseThrow(
-                () -> new IllegalStateException("Submission " + submissionId + " refers to an unknown exercise"));
+        Exercise exercise = exercises.getById(submission.exerciseId());
         if (points < 0 || points > exercise.maxPoints()) {
             throw new InvalidInputException("Les points doivent être entre 0 et " + exercise.maxPoints());
         }
@@ -48,8 +47,7 @@ public class GradeSubmission {
         submissions.saveGrade(submissionId, points, feedback, LocalDateTime.now(clock));
 
         BigDecimal grade = submission.graded(BigDecimal.valueOf(points), feedback).penalizedGrade(exercise);
-        Student student = students.findById(submission.studentId()).orElseThrow(
-                () -> new IllegalStateException("Submission " + submissionId + " refers to an unknown student"));
+        Student student = students.getById(submission.studentId());
         notifications.publish(new GradePublished(student.fullName(), student.email(), student.phone(),
                 exercise.title(), grade.doubleValue(), feedback));
 
