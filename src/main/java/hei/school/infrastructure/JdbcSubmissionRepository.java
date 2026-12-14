@@ -51,4 +51,10 @@ public class JdbcSubmissionRepository implements SubmissionRepository {
     public Optional<Submission> findById(long id) {
         return jdbcTemplate.query("SELECT * FROM submission WHERE id = ?", MAPPER, id).stream().findFirst();
     }
+
+    @Override
+    public void saveGrade(long id, double points, String feedback) {
+        jdbcTemplate.update("UPDATE submission SET raw_points = ?, feedback = ?, graded_at = now() WHERE id = ?",
+                points, feedback, id);
+    }
 }

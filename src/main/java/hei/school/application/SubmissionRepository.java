@@ -15,4 +15,7 @@ public interface SubmissionRepository {
     long save(long exerciseId, long studentId, String content, String repoUrl, LocalDateTime submittedAt);
 
     Optional<Submission> findById(long id);
+
+    /** Records the points and the feedback of the teacher and the moment of the grading. */
+    void saveGrade(long id, double points, String feedback);
 }
