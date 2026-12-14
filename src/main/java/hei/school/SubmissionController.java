@@ -6,14 +6,10 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
-import hei.school.application.ExerciseRepository;
 import hei.school.application.GradeNotifications;
 import hei.school.application.GradePublished;
-import hei.school.application.StudentRepository;
-import hei.school.application.SubmissionRepository;
-import hei.school.domain.Exercise;
+import hei.school.application.SubmitExercise;
 import hei.school.domain.GradeRules;
 import hei.school.domain.SubmissionWindow;
 import hei.school.infrastructure.JdbcExerciseRepository;
@@ -35,13 +31,7 @@ public class SubmissionController {
     private JdbcTemplate jdbcTemplate;
 
     @Autowired
-    private ExerciseRepository exerciseRepository;
-
-    @Autowired
-    private StudentRepository students;
-
-    @Autowired
-    private SubmissionRepository submissions;
+    private SubmitExercise submitExercise;
 
     @Autowired
     private GradeNotifications gradeNotifications;
@@ -52,49 +42,15 @@ public class SubmissionController {
             return ResponseEntity.badRequest().body(Map.of("error", "studentId est obligatoire"));
         }
         long studentId = ((Number) body.get("studentId")).longValue();
-        String content = (String) body.get("content");
-        String repoUrl = (String) body.get("repoUrl");
-        if ((content == null || content.isBlank()) && (repoUrl == null || repoUrl.isBlank())) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Il faut du code ou un lien vers un dépôt GitHub"));
-        }
-        if (repoUrl != null && !repoUrl.isBlank() && !repoUrl.startsWith("https://github.com/")) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Le lien doit pointer vers GitHub"));
-        }
 
-        Optional<Exercise> exercise = exerciseRepository.findById(id);
-        if (exercise.isEmpty()) {
-            return ResponseEntity.status(404).body(Map.of("error", "Exercice introuvable"));
-        }
-        if (students.findById(studentId).isEmpty()) {
-            return ResponseEntity.status(404).body(Map.of("error", "Étudiant introuvable"));
-        }
-        if (submissions.existsFor(id, studentId)) {
-            return ResponseEntity.status(409).body(Map.of("error", "Cet étudiant a déjà soumis cet exercice"));
-        }
-
-        SubmissionWindow window = exercise.get().window();
-        LocalDateTime now = LocalDateTime.now();
-        if (window.isTimed()) {
-            Optional<LocalDateTime> startedAt = exerciseRepository.findStart(id, studentId);
-            if (startedAt.isEmpty()) {
-                return ResponseEntity.status(422).body(Map.of("error",
-                        "Cet exercice est minuté : démarrez-le avec POST /exercises/" + id + "/start avant de soumettre"));
-            }
-            if (window.isTimeOver(startedAt.get(), now)) {
-                return ResponseEntity.status(422).body(Map.of("error",
-                        "Temps écoulé : l'exercice durait " + window.durationMinutes() + " minutes et a été démarré à "
-                                + startedAt.get()));
-            }
-        }
-        boolean late = window.isLate(now);
-
-        long submissionId = submissions.save(id, studentId, content, repoUrl, now);
+        SubmitExercise.Receipt receipt = submitExercise.submit(id, studentId,
+                (String) body.get("content"), (String) body.get("repoUrl"));
 
         Map<String, Object> result = new HashMap<>();
-        result.put("id", submissionId);
-        result.put("submittedAt", now);
-        result.put("late", late);
-        result.put("message", late ? "Soumission enregistrée, mais en retard" : "Soumission enregistrée");
+        result.put("id", receipt.submissionId());
+        result.put("submittedAt", receipt.submittedAt());
+        result.put("late", receipt.late());
+        result.put("message", receipt.late() ? "Soumission enregistrée, mais en retard" : "Soumission enregistrée");
         return ResponseEntity.status(201).body(result);
     }
 
