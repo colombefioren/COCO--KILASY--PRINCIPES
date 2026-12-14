@@ -33,26 +33,44 @@ public class CreateExercise {
     }
 
     public Exercise create(Draft draft) {
-        if (draft.title() == null || draft.title().trim().isEmpty()) {
-            throw new InvalidInputException("Le titre est obligatoire");
-        }
-        if (draft.deadline() == null && draft.durationMinutes() == null) {
-            throw new InvalidInputException("Il faut une échéance (format AAAA-MM-JJ), une durée en minutes, ou les deux");
-        }
+        requireTitle(draft.title());
+        requireDeadlineOrDuration(draft);
         LocalDate deadline = draft.deadline() == null ? null : futureDeadline(draft.deadline());
-        if (draft.durationMinutes() != null && draft.durationMinutes() <= 0) {
-            throw new InvalidInputException("La durée doit être positive");
-        }
-        double maxPoints = draft.maxPoints() == null ? DEFAULT_MAX_POINTS : draft.maxPoints();
-        if (maxPoints <= 0) {
-            throw new InvalidInputException("Le barème doit être positif");
-        }
+        requirePositiveDuration(draft.durationMinutes());
+        double maxPoints = positiveScale(draft.maxPoints());
         long teacherId = draft.teacherId() == null ? DEFAULT_TEACHER_ID : draft.teacherId();
 
         long id = exercises.create(teacherId, draft.title(), draft.description(), maxPoints, deadline,
                 draft.durationMinutes());
         return new Exercise(id, teacherId, draft.title(), draft.description(), maxPoints, deadline,
                 draft.durationMinutes());
+    }
+
+    private static void requireTitle(String title) {
+        if (title == null || title.trim().isEmpty()) {
+            throw new InvalidInputException("Le titre est obligatoire");
+        }
+    }
+
+    private static void requireDeadlineOrDuration(Draft draft) {
+        if (draft.deadline() == null && draft.durationMinutes() == null) {
+            throw new InvalidInputException("Il faut une échéance (format AAAA-MM-JJ), une durée en minutes, ou les deux");
+        }
+    }
+
+    private static void requirePositiveDuration(Integer durationMinutes) {
+        if (durationMinutes != null && durationMinutes <= 0) {
+            throw new InvalidInputException("La durée doit être positive");
+        }
+    }
+
+    /** The scale given, or the default one when none was given. */
+    private static double positiveScale(Double maxPoints) {
+        double scale = maxPoints == null ? DEFAULT_MAX_POINTS : maxPoints;
+        if (scale <= 0) {
+            throw new InvalidInputException("Le barème doit être positif");
+        }
+        return scale;
     }
 
     private LocalDate futureDeadline(String text) {
