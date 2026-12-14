@@ -1,0 +1,50 @@
+[
+  {
+    "cohort": "L3-A",
+    "email": "alice@etu.kilasy.test",
+    "full_name": "Alice",
+    "id": 1,
+    "phone": "+261 34 00 000 01",
+    "reference": "STD24001"
+  },
+  {
+    "cohort": "L3-A",
+    "email": "bob@etu.kilasy.test",
+    "full_name": "Bob",
+    "id": 2,
+    "phone": "+261 34 00 000 02",
+    "reference": "STD24002"
+  },
+  {
+    "cohort": "L3-A",
+    "email": "clara@etu.kilasy.test",
+    "full_name": "Clara",
+    "id": 3,
+    "phone": "+261 34 00 000 03",
+    "reference": "STD24003"
+  },
+  {
+    "cohort": "L3-B",
+    "email": "david@etu.kilasy.test",
+    "full_name": "David",
+    "id": 4,
+    "phone": "+261 34 00 000 04",
+    "reference": "STD24004"
+  },
+  {
+    "cohort": "L3-B",
+    "email": "emma@etu.kilasy.test",
+    "full_name": "Emma",
+    "id": 5,
+    "phone": "+261 34 00 000 05",
+    "reference": "STD24005"
+  },
+  {
+    "cohort": "L3-B",
+    "email": "felix@etu.kilasy.test",
+    "full_name": "Felix",
+    "id": 6,
+    "phone": "+261 34 00 000 06",
+    "reference": "STD24006"
+  }
+]

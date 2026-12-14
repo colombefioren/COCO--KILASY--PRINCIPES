@@ -1,0 +1,12 @@
+{
+  "content": "SELECT ...",
+  "exercise": "Requêtes SQL avec jointures",
+  "feedback": "Attention aux jointures externes.",
+  "grade": 13.8,
+  "id": 11,
+  "late": false,
+  "rawPoints": 27.5,
+  "repoUrl": null,
+  "studentId": 5,
+  "submittedAt": "2026-11-17T18:30:00"
+}

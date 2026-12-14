@@ -1,0 +1,12 @@
+{
+  "content": "public class BubbleSort { /* ... */ }",
+  "exercise": "Tri à bulles",
+  "feedback": "Rendu très tardif.",
+  "grade": 8.0,
+  "id": 4,
+  "late": true,
+  "rawPoints": 16.0,
+  "repoUrl": null,
+  "studentId": 4,
+  "submittedAt": "2026-11-18T15:00:00"
+}

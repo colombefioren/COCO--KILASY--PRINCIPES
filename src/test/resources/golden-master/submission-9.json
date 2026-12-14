@@ -1,0 +1,12 @@
+{
+  "content": "SELECT ...",
+  "exercise": "Requêtes SQL avec jointures",
+  "feedback": "Bien, sauf la requête 11.",
+  "grade": 16.5,
+  "id": 9,
+  "late": false,
+  "rawPoints": 33.0,
+  "repoUrl": null,
+  "studentId": 1,
+  "submittedAt": "2026-11-16T22:00:00"
+}

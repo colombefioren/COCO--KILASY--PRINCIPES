@@ -1,0 +1,9 @@
+{
+  "content": "public class Stack<T> { /* ... */ }",
+  "exercise": "Pile et file",
+  "id": 7,
+  "late": true,
+  "repoUrl": null,
+  "studentId": 2,
+  "submittedAt": "2026-11-15T08:40:00"
+}

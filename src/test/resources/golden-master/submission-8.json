@@ -1,0 +1,12 @@
+{
+  "content": null,
+  "exercise": "Pile et file",
+  "feedback": "La file ne gère pas le cas vide.",
+  "grade": 14.0,
+  "id": 8,
+  "late": false,
+  "rawPoints": 7.0,
+  "repoUrl": "https://github.com/clara/pile-file",
+  "studentId": 3,
+  "submittedAt": "2026-11-14T11:00:00"
+}

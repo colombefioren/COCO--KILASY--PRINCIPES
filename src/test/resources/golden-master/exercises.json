@@ -1,0 +1,47 @@
+[
+  {
+    "deadline": "2026-11-10",
+    "description": "Implémenter le tri à bulles sur un tableau d'entiers, puis mesurer le nombre d'échanges.",
+    "durationMinutes": null,
+    "id": 1,
+    "maxPoints": 20.0,
+    "teacherId": 1,
+    "title": "Tri à bulles"
+  },
+  {
+    "deadline": "2026-11-14",
+    "description": "Implémenter une pile et une file à partir d'une liste chaînée.",
+    "durationMinutes": null,
+    "id": 2,
+    "maxPoints": 10.0,
+    "teacherId": 1,
+    "title": "Pile et file"
+  },
+  {
+    "deadline": "2026-11-17",
+    "description": "Écrire les douze requêtes demandées sur la base des bibliothèques municipales.",
+    "durationMinutes": null,
+    "id": 3,
+    "maxPoints": 40.0,
+    "teacherId": 2,
+    "title": "Requêtes SQL avec jointures"
+  },
+  {
+    "deadline": "2027-01-15",
+    "description": "Exposer une API REST de réservation de terrains de sport.",
+    "durationMinutes": null,
+    "id": 4,
+    "maxPoints": 20.0,
+    "teacherId": 2,
+    "title": "API REST de réservation"
+  },
+  {
+    "deadline": "2027-02-01",
+    "description": "Écrire FizzBuzz en commençant par les tests.",
+    "durationMinutes": null,
+    "id": 5,
+    "maxPoints": 20.0,
+    "teacherId": 1,
+    "title": "FizzBuzz piloté par les tests"
+  }
+]

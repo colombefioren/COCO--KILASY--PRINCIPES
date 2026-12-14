@@ -1,0 +1,12 @@
+{
+  "content": "public class Stack<T> { /* ... */ }",
+  "exercise": "Pile et file",
+  "feedback": "Très propre.",
+  "grade": 17.0,
+  "id": 6,
+  "late": false,
+  "rawPoints": 8.5,
+  "repoUrl": null,
+  "studentId": 1,
+  "submittedAt": "2026-11-13T20:15:00"
+}

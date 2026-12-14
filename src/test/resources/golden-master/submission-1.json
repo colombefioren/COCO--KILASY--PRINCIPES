@@ -1,0 +1,12 @@
+{
+  "content": "public class BubbleSort { /* ... */ }",
+  "exercise": "Tri à bulles",
+  "feedback": "Correct, pense à arrêter la boucle quand le tableau est trié.",
+  "grade": 16.0,
+  "id": 1,
+  "late": false,
+  "rawPoints": 16.0,
+  "repoUrl": null,
+  "studentId": 1,
+  "submittedAt": "2026-11-09T18:00:00"
+}
