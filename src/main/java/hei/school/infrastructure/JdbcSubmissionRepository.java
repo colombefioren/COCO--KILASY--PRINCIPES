@@ -5,10 +5,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import hei.school.application.ConflictException;
 import hei.school.application.SubmissionRepository;
 import hei.school.domain.Submission;
 
@@ -42,10 +44,14 @@ public class JdbcSubmissionRepository implements SubmissionRepository {
 
     @Override
     public long save(long exerciseId, long studentId, String content, String repoUrl, LocalDateTime submittedAt) {
-        return jdbcTemplate.queryForObject(
-                "INSERT INTO submission (exercise_id, student_id, content, repo_url, submitted_at) "
-                        + "VALUES (?, ?, ?, ?, ?) RETURNING id",
-                Long.class, exerciseId, studentId, content, repoUrl, Timestamp.valueOf(submittedAt));
+        try {
+            return jdbcTemplate.queryForObject(
+                    "INSERT INTO submission (exercise_id, student_id, content, repo_url, submitted_at) "
+                            + "VALUES (?, ?, ?, ?, ?) RETURNING id",
+                    Long.class, exerciseId, studentId, content, repoUrl, Timestamp.valueOf(submittedAt));
+        } catch (DuplicateKeyException e) {
+            throw new ConflictException("Cet étudiant a déjà soumis cet exercice");
+        }
     }
 
     @Override

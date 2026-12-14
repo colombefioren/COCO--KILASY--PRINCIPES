@@ -6,9 +6,11 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import hei.school.application.ConflictException;
 import hei.school.application.ExerciseStartRepository;
 
 /** Adapter: PostgreSQL through JDBC. The only place that knows the exercise_start table. */
@@ -39,7 +41,11 @@ public class JdbcExerciseStartRepository implements ExerciseStartRepository {
 
     @Override
     public void save(long exerciseId, long studentId, LocalDateTime startedAt) {
-        jdbcTemplate.update("INSERT INTO exercise_start (exercise_id, student_id, started_at) VALUES (?, ?, ?)",
-                exerciseId, studentId, Timestamp.valueOf(startedAt));
+        try {
+            jdbcTemplate.update("INSERT INTO exercise_start (exercise_id, student_id, started_at) VALUES (?, ?, ?)",
+                    exerciseId, studentId, Timestamp.valueOf(startedAt));
+        } catch (DuplicateKeyException e) {
+            throw new ConflictException("Cet exercice est déjà démarré pour cet étudiant");
+        }
     }
 }
