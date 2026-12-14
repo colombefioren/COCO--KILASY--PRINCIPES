@@ -1,7 +1,5 @@
 package hei.school.web;
 
-import java.util.Map;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -21,31 +19,31 @@ public class ApiExceptionHandler {
             "Le corps de la requête est absent ou illisible : il doit être un JSON valide avec les types attendus";
 
     @ExceptionHandler(InvalidInputException.class)
-    ResponseEntity<Map<String, String>> invalidInput(InvalidInputException e) {
+    ResponseEntity<ErrorJson> invalidInput(InvalidInputException e) {
         return answer(HttpStatus.BAD_REQUEST, e);
     }
 
     @ExceptionHandler(NotFoundException.class)
-    ResponseEntity<Map<String, String>> notFound(NotFoundException e) {
+    ResponseEntity<ErrorJson> notFound(NotFoundException e) {
         return answer(HttpStatus.NOT_FOUND, e);
     }
 
     @ExceptionHandler(ConflictException.class)
-    ResponseEntity<Map<String, String>> conflict(ConflictException e) {
+    ResponseEntity<ErrorJson> conflict(ConflictException e) {
         return answer(HttpStatus.CONFLICT, e);
     }
 
     @ExceptionHandler(UnprocessableException.class)
-    ResponseEntity<Map<String, String>> unprocessable(UnprocessableException e) {
+    ResponseEntity<ErrorJson> unprocessable(UnprocessableException e) {
         return answer(HttpStatus.UNPROCESSABLE_CONTENT, e);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    ResponseEntity<Map<String, String>> unreadableBody(HttpMessageNotReadableException e) {
-        return ResponseEntity.badRequest().body(Map.of("error", UNREADABLE_BODY));
+    ResponseEntity<ErrorJson> unreadableBody(HttpMessageNotReadableException e) {
+        return ResponseEntity.badRequest().body(new ErrorJson(UNREADABLE_BODY));
     }
 
-    private static ResponseEntity<Map<String, String>> answer(HttpStatus status, RuntimeException e) {
-        return ResponseEntity.status(status).body(Map.of("error", e.getMessage()));
+    private static ResponseEntity<ErrorJson> answer(HttpStatus status, RuntimeException e) {
+        return ResponseEntity.status(status).body(new ErrorJson(e.getMessage()));
     }
 }
