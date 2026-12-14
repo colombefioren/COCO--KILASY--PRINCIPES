@@ -2,7 +2,6 @@ package hei.school.web;
 
 import static hei.school.web.RequestChecks.required;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,14 +17,16 @@ import hei.school.application.ViewSubmission;
 @RestController
 public class SubmissionController {
 
-    @Autowired
-    private SubmitExercise submitExercise;
+    private final SubmitExercise submitExercise;
+    private final GradeSubmission gradeSubmission;
+    private final ViewSubmission viewSubmission;
 
-    @Autowired
-    private GradeSubmission gradeSubmission;
-
-    @Autowired
-    private ViewSubmission viewSubmission;
+    public SubmissionController(SubmitExercise submitExercise, GradeSubmission gradeSubmission,
+                                ViewSubmission viewSubmission) {
+        this.submitExercise = submitExercise;
+        this.gradeSubmission = gradeSubmission;
+        this.viewSubmission = viewSubmission;
+    }
 
     @PostMapping("/exercises/{id}/submissions")
     public ResponseEntity<SubmissionReceivedJson> submit(@PathVariable long id, @RequestBody SubmitRequest request) {

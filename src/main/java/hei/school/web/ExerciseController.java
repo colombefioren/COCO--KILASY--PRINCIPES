@@ -6,7 +6,6 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,14 +23,16 @@ public class ExerciseController {
 
     private static final Logger log = LoggerFactory.getLogger(ExerciseController.class);
 
-    @Autowired
-    private ExerciseRepository exercises;
+    private final ExerciseRepository exercises;
+    private final CreateExercise createExercise;
+    private final StartExercise startExercise;
 
-    @Autowired
-    private CreateExercise createExercise;
-
-    @Autowired
-    private StartExercise startExercise;
+    public ExerciseController(ExerciseRepository exercises, CreateExercise createExercise,
+                              StartExercise startExercise) {
+        this.exercises = exercises;
+        this.createExercise = createExercise;
+        this.startExercise = startExercise;
+    }
 
     @GetMapping("/exercises")
     public List<ExerciseJson> list() {
