@@ -24,5 +24,5 @@ public interface SubmissionRepository {
     List<Submission> findByStudent(long studentId);
 
     /** Records the points and the feedback of the teacher and the moment of the grading. */
-    void saveGrade(long id, double points, String feedback);
+    void saveGrade(long id, double points, String feedback, LocalDateTime gradedAt);
 }

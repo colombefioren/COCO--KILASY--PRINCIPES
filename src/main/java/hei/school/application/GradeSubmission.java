@@ -1,6 +1,8 @@
 package hei.school.application;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Service;
 
@@ -24,13 +26,15 @@ public class GradeSubmission {
     private final ExerciseRepository exercises;
     private final StudentRepository students;
     private final GradeNotifications notifications;
+    private final Clock clock;
 
     public GradeSubmission(SubmissionRepository submissions, ExerciseRepository exercises,
-                           StudentRepository students, GradeNotifications notifications) {
+                           StudentRepository students, GradeNotifications notifications, Clock clock) {
         this.submissions = submissions;
         this.exercises = exercises;
         this.students = students;
         this.notifications = notifications;
+        this.clock = clock;
     }
 
     public Graded grade(long submissionId, double points, String feedback) {
@@ -42,7 +46,7 @@ public class GradeSubmission {
             throw new InvalidInputException("Les points doivent être entre 0 et " + exercise.maxPoints());
         }
 
-        submissions.saveGrade(submissionId, points, feedback);
+        submissions.saveGrade(submissionId, points, feedback, LocalDateTime.now(clock));
 
         BigDecimal grade = submission.graded(BigDecimal.valueOf(points), feedback).penalizedGrade(exercise);
         Student student = students.findById(submission.studentId()).orElseThrow(

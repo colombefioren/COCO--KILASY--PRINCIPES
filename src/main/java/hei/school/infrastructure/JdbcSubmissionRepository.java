@@ -64,8 +64,8 @@ public class JdbcSubmissionRepository implements SubmissionRepository {
     }
 
     @Override
-    public void saveGrade(long id, double points, String feedback) {
-        jdbcTemplate.update("UPDATE submission SET raw_points = ?, feedback = ?, graded_at = now() WHERE id = ?",
-                points, feedback, id);
+    public void saveGrade(long id, double points, String feedback, LocalDateTime gradedAt) {
+        jdbcTemplate.update("UPDATE submission SET raw_points = ?, feedback = ?, graded_at = ? WHERE id = ?",
+                points, feedback, Timestamp.valueOf(gradedAt), id);
     }
 }
