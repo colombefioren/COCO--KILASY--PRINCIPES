@@ -1,5 +1,7 @@
 package hei.school.web;
 
+import static hei.school.web.RequestChecks.required;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -30,14 +32,10 @@ public class SubmissionController {
     private ViewSubmission viewSubmission;
 
     @PostMapping("/exercises/{id}/submissions")
-    public ResponseEntity<?> submit(@PathVariable long id, @RequestBody Map<String, Object> body) {
-        if (body.get("studentId") == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "studentId est obligatoire"));
-        }
-        long studentId = ((Number) body.get("studentId")).longValue();
+    public ResponseEntity<?> submit(@PathVariable long id, @RequestBody SubmitRequest request) {
+        long studentId = required(request.studentId(), "studentId");
 
-        SubmitExercise.Receipt receipt = submitExercise.submit(id, studentId,
-                (String) body.get("content"), (String) body.get("repoUrl"));
+        SubmitExercise.Receipt receipt = submitExercise.submit(id, studentId, request.content(), request.repoUrl());
 
         Map<String, Object> result = new HashMap<>();
         result.put("id", receipt.submissionId());
@@ -69,13 +67,10 @@ public class SubmissionController {
     }
 
     @PutMapping("/submissions/{id}/grade")
-    public ResponseEntity<?> grade(@PathVariable long id, @RequestBody Map<String, Object> body) {
-        if (body.get("points") == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "points est obligatoire"));
-        }
-        double points = ((Number) body.get("points")).doubleValue();
+    public ResponseEntity<?> grade(@PathVariable long id, @RequestBody GradeRequest request) {
+        double points = required(request.points(), "points");
 
-        GradeSubmission.Graded graded = gradeSubmission.grade(id, points, (String) body.get("feedback"));
+        GradeSubmission.Graded graded = gradeSubmission.grade(id, points, request.feedback());
 
         Map<String, Object> result = new HashMap<>();
         result.put("id", graded.submissionId());

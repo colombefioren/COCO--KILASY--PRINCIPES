@@ -18,7 +18,7 @@ import hei.school.application.UnprocessableException;
 public class ApiExceptionHandler {
 
     private static final String UNREADABLE_BODY =
-            "Le corps de la requête est absent ou illisible : il doit être un JSON valide";
+            "Le corps de la requête est absent ou illisible : il doit être un JSON valide avec les types attendus";
 
     @ExceptionHandler(InvalidInputException.class)
     ResponseEntity<Map<String, String>> invalidInput(InvalidInputException e) {

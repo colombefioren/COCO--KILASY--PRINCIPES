@@ -1,5 +1,7 @@
 package hei.school.web;
 
+import static hei.school.web.RequestChecks.required;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,14 +51,8 @@ public class ExerciseController {
     }
 
     @PostMapping("/exercises")
-    public ResponseEntity<?> create(@RequestBody Map<String, Object> body) {
-        Exercise created = createExercise.create(new CreateExercise.Draft(
-                (String) body.get("title"),
-                (String) body.get("description"),
-                body.get("deadline") == null ? null : body.get("deadline").toString(),
-                body.get("durationMinutes") == null ? null : ((Number) body.get("durationMinutes")).intValue(),
-                body.get("maxPoints") == null ? null : ((Number) body.get("maxPoints")).doubleValue(),
-                body.get("teacherId") == null ? null : ((Number) body.get("teacherId")).longValue()));
+    public ResponseEntity<?> create(@RequestBody CreateExerciseRequest request) {
+        Exercise created = createExercise.create(request.toDraft());
 
         Map<String, Object> result = new HashMap<>();
         result.put("id", created.id());
@@ -69,11 +65,8 @@ public class ExerciseController {
     }
 
     @PostMapping("/exercises/{id}/start")
-    public ResponseEntity<?> start(@PathVariable long id, @RequestBody Map<String, Object> body) {
-        if (body.get("studentId") == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "studentId est obligatoire"));
-        }
-        long studentId = ((Number) body.get("studentId")).longValue();
+    public ResponseEntity<?> start(@PathVariable long id, @RequestBody StartRequest request) {
+        long studentId = required(request.studentId(), "studentId");
 
         StartExercise.Started started = startExercise.start(id, studentId);
 
