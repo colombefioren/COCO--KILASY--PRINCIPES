@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +22,8 @@ import hei.school.domain.Exercise;
 
 @RestController
 public class ExerciseController {
+
+    private static final Logger log = LoggerFactory.getLogger(ExerciseController.class);
 
     @Autowired
     private ExerciseRepository exercises;
@@ -60,7 +64,7 @@ public class ExerciseController {
         result.put("maxPoints", created.maxPoints());
         result.put("deadline", created.deadline());
         result.put("durationMinutes", created.durationMinutes());
-        System.out.println("Nouvel exercice créé : " + created.title() + " (id " + created.id() + ")");
+        log.info("Nouvel exercice créé : {} (id {})", created.title(), created.id());
         return ResponseEntity.status(201).body(result);
     }
 
