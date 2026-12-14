@@ -2,8 +2,11 @@ package hei.school.web;
 
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Objects;
 
 import hei.school.application.ExportGrades.Row;
+import hei.school.domain.Exercise;
+import hei.school.domain.Student;
 
 /**
  * The format wanted by the registrar's office: opened in Excel, so a semicolon separator and a decimal comma.
@@ -19,17 +22,18 @@ final class GradesCsv {
 
     static String of(List<Row> rows) {
         StringBuilder csv = new StringBuilder(HEADER);
-        for (Row row : rows) {
-            csv.append(row.student().reference()).append(';')
-                    .append(row.student().fullName()).append(';')
-                    .append(row.student().email()).append(';')
-                    .append(row.student().cohort()).append(';')
-                    .append(row.exercise().title()).append(';')
-                    .append(row.exercise().window().hasDeadline() ? row.exercise().deadline() : "").append(';')
-                    .append(Timestamp.valueOf(row.submission().submittedAt())).append(';')
-                    .append(row.late() ? "oui" : "non").append(';')
-                    .append(row.grade().map(grade -> grade.toPlainString().replace('.', ',')).orElse("")).append('\n');
-        }
+        rows.forEach(row -> csv.append(lineOf(row)));
         return csv.toString();
+    }
+
+    private static String lineOf(Row row) {
+        Student student = row.student();
+        Exercise exercise = row.exercise();
+        String grade = row.grade().map(value -> value.toPlainString().replace('.', ',')).orElse("");
+        // java.sql.Timestamp prints the date as the first version of the export did: 2026-11-09 18:00:00.0
+        Timestamp submittedAt = Timestamp.valueOf(row.submission().submittedAt());
+        return String.join(";", student.reference(), student.fullName(), student.email(), student.cohort(),
+                exercise.title(), Objects.toString(exercise.deadline(), ""), submittedAt.toString(),
+                row.late() ? "oui" : "non", grade) + "\n";
     }
 }
