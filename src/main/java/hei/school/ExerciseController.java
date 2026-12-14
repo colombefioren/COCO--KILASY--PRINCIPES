@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import hei.school.application.ExerciseRepository;
+import hei.school.domain.Exercise;
 
 @RestController
 public class ExerciseController {

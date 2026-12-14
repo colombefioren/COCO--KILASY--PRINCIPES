@@ -11,6 +11,7 @@ import java.util.Optional;
 import hei.school.application.ExerciseRepository;
 import hei.school.application.GradeNotifications;
 import hei.school.application.GradePublished;
+import hei.school.domain.Exercise;
 import hei.school.domain.GradeRules;
 import hei.school.domain.SubmissionWindow;
 import hei.school.infrastructure.JdbcExerciseRepository;

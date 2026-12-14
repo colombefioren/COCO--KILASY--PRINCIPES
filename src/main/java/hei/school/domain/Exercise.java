@@ -1,8 +1,6 @@
-package hei.school;
+package hei.school.domain;
 
 import java.time.LocalDate;
-
-import hei.school.domain.SubmissionWindow;
 
 public class Exercise {
 

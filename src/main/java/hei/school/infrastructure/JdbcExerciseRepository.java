@@ -12,8 +12,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
-import hei.school.Exercise;
 import hei.school.application.ExerciseRepository;
+import hei.school.domain.Exercise;
 import hei.school.domain.SubmissionWindow;
 
 /** Adapter: PostgreSQL through JDBC. The only place that maps an exercise row. */
