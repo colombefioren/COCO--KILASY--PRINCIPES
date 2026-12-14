@@ -84,7 +84,7 @@ public class ViewTranscript {
 
     private Line lineOf(Exercise exercise, Optional<Submission> submission, Optional<LocalDateTime> start) {
         if (submission.isEmpty()) {
-            boolean deadlinePassed = exercise.window().hasDeadline() && exercise.deadline().isBefore(LocalDate.now(clock));
+            boolean deadlinePassed = exercise.window().isDeadlinePassed(LocalDate.now(clock));
             return new Line(exercise, deadlinePassed ? Status.NOT_HANDED_IN : Status.TO_HAND_IN, submission, false,
                     Optional.empty(), Optional.empty());
         }

@@ -24,6 +24,18 @@ class SubmissionWindowTest {
     }
 
     @Test
+    void theDeadlinePassesOnlyAfterTheDayOfTheDeadline() {
+        SubmissionWindow window = new SubmissionWindow(LocalDate.of(2026, 12, 14), null);
+        assertFalse(window.isDeadlinePassed(LocalDate.of(2026, 12, 14)));
+        assertTrue(window.isDeadlinePassed(LocalDate.of(2026, 12, 15)));
+    }
+
+    @Test
+    void aWindowWithoutDeadlineNeverPasses() {
+        assertFalse(new SubmissionWindow(null, 30).isDeadlinePassed(LocalDate.of(2099, 1, 1)));
+    }
+
+    @Test
     void timeIsOverAfterTheDuration() {
         SubmissionWindow window = new SubmissionWindow(null, 30);
         assertFalse(window.isTimeOver(START, START.plusMinutes(30)));

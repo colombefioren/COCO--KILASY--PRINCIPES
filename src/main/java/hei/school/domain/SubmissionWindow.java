@@ -42,6 +42,11 @@ public record SubmissionWindow(LocalDate deadline, Integer durationMinutes) {
         return (minutesLate + MINUTES_PER_DAY - 1) / MINUTES_PER_DAY;
     }
 
+    /** True once the day of the deadline is over. A window without deadline never passes. */
+    public boolean isDeadlinePassed(LocalDate today) {
+        return deadline != null && deadline.isBefore(today);
+    }
+
     public boolean isLate(LocalDateTime submittedAt) {
         return daysLate(submittedAt) > 0;
     }
