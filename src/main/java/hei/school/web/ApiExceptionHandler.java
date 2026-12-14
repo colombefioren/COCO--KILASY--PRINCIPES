@@ -4,6 +4,7 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -15,6 +16,9 @@ import hei.school.application.UnprocessableException;
 /** The only place that turns a refused request into an HTTP answer: {"error": "<message>"}. */
 @RestControllerAdvice
 public class ApiExceptionHandler {
+
+    private static final String UNREADABLE_BODY =
+            "Le corps de la requête est absent ou illisible : il doit être un JSON valide";
 
     @ExceptionHandler(InvalidInputException.class)
     ResponseEntity<Map<String, String>> invalidInput(InvalidInputException e) {
@@ -34,6 +38,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(UnprocessableException.class)
     ResponseEntity<Map<String, String>> unprocessable(UnprocessableException e) {
         return answer(HttpStatus.UNPROCESSABLE_CONTENT, e);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ResponseEntity<Map<String, String>> unreadableBody(HttpMessageNotReadableException e) {
+        return ResponseEntity.badRequest().body(Map.of("error", UNREADABLE_BODY));
     }
 
     private static ResponseEntity<Map<String, String>> answer(HttpStatus status, RuntimeException e) {
