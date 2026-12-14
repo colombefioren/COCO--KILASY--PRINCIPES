@@ -1,4 +1,4 @@
-package hei.school;
+package hei.school.web;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

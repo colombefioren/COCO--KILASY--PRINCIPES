@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The dependencies point to the business: web and infrastructure know the application, the application knows the
- * domain, the domain knows nothing. The test reads the imports of the sources, so a wrong arrow breaks the build.
+ * domain, the domain knows nothing. The root package only starts and wires the application. The test reads the imports of the sources, so a wrong arrow breaks the build.
  */
 class DependencyDirectionTest {
 
@@ -20,14 +20,6 @@ class DependencyDirectionTest {
 
     private static List<String> importsOf(String layer) throws IOException {
         try (Stream<Path> files = Files.walk(SOURCES.resolve(layer))) {
-            return files.filter(path -> path.toString().endsWith(".java"))
-                    .flatMap(path -> importLines(path).stream())
-                    .toList();
-        }
-    }
-
-    private static List<String> importsOfTheWebLayer() throws IOException {
-        try (Stream<Path> files = Files.list(SOURCES)) {
             return files.filter(path -> path.toString().endsWith(".java"))
                     .flatMap(path -> importLines(path).stream())
                     .toList();
@@ -70,7 +62,7 @@ class DependencyDirectionTest {
 
     @Test
     void theWebLayerNeverTouchesTheInfrastructureNorTheDatabaseNorTheMailServer() throws IOException {
-        assertThat(importsOfTheWebLayer()).noneMatch(name -> name.startsWith("hei.school.infrastructure.")
+        assertThat(importsOf("web")).noneMatch(name -> name.startsWith("hei.school.infrastructure.")
                 || name.startsWith("org.springframework.jdbc.")
                 || name.startsWith("org.springframework.mail."));
     }

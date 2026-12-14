@@ -36,7 +36,7 @@ imports of the sources and fails if an arrow points the wrong way.
 
 | Layer | Package | What lives here | May import |
 | --- | --- | --- | --- |
-| Web | `hei.school` | controllers, the exception handler, the JSON and CSV formats | application, domain |
+| Web | `hei.school.web` | controllers, the exception handler, the JSON and CSV formats | application, domain |
 | Application | `hei.school.application` | one use case per action of a user, and the **ports** it needs (`StudentRepository`, `SubmissionRepository`, `ExerciseRepository`, `ExerciseStartRepository`, `GradeNotifier`) | domain, Java, `@Service` |
 | Domain | `hei.school.domain` | `Exercise`, `Student`, `Submission`, `SubmissionWindow`, `GradeRules`: the rules, in pure Java | Java only |
 | Infrastructure | `hei.school.infrastructure` | the adapters: JDBC repositories, the email and the simulated SMS | application, domain |

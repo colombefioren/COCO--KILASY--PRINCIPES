@@ -1,4 +1,4 @@
-package hei.school;
+package hei.school.web;
 
 import java.sql.Timestamp;
 import java.util.List;
