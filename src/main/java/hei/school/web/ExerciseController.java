@@ -2,9 +2,7 @@ package hei.school.web;
 
 import static hei.school.web.RequestChecks.required;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,31 +46,17 @@ public class ExerciseController {
     }
 
     @PostMapping("/exercises")
-    public ResponseEntity<?> create(@RequestBody CreateExerciseRequest request) {
+    public ResponseEntity<ExerciseCreatedJson> create(@RequestBody CreateExerciseRequest request) {
         Exercise created = createExercise.create(request.toDraft());
 
-        Map<String, Object> result = new HashMap<>();
-        result.put("id", created.id());
-        result.put("title", created.title());
-        result.put("maxPoints", created.maxPoints());
-        result.put("deadline", created.deadline());
-        result.put("durationMinutes", created.durationMinutes());
         log.info("Nouvel exercice créé : {} (id {})", created.title(), created.id());
-        return ResponseEntity.status(201).body(result);
+        return ResponseEntity.status(201).body(ExerciseCreatedJson.of(created));
     }
 
     @PostMapping("/exercises/{id}/start")
-    public ResponseEntity<?> start(@PathVariable long id, @RequestBody StartRequest request) {
-        long studentId = required(request.studentId(), "studentId");
+    public ResponseEntity<ExerciseStartedJson> start(@PathVariable long id, @RequestBody StartRequest request) {
+        StartExercise.Started started = startExercise.start(id, required(request.studentId(), "studentId"));
 
-        StartExercise.Started started = startExercise.start(id, studentId);
-
-        Map<String, Object> result = new HashMap<>();
-        result.put("exerciseId", started.exerciseId());
-        result.put("studentId", started.studentId());
-        result.put("startedAt", started.startedAt());
-        result.put("durationMinutes", started.durationMinutes());
-        result.put("endsAt", started.endsAt());
-        return ResponseEntity.status(started.firstStart() ? 201 : 200).body(result);
+        return ResponseEntity.status(started.firstStart() ? 201 : 200).body(ExerciseStartedJson.of(started));
     }
 }
