@@ -11,6 +11,7 @@ import java.util.Optional;
 import hei.school.application.ExerciseRepository;
 import hei.school.application.GradeNotifications;
 import hei.school.application.GradePublished;
+import hei.school.application.StudentRepository;
 import hei.school.domain.Exercise;
 import hei.school.domain.GradeRules;
 import hei.school.domain.SubmissionWindow;
@@ -36,6 +37,9 @@ public class SubmissionController {
     private ExerciseRepository exerciseRepository;
 
     @Autowired
+    private StudentRepository students;
+
+    @Autowired
     private GradeNotifications gradeNotifications;
 
     @PostMapping("/exercises/{id}/submissions")
@@ -57,8 +61,7 @@ public class SubmissionController {
         if (exercise.isEmpty()) {
             return ResponseEntity.status(404).body(Map.of("error", "Exercice introuvable"));
         }
-        List<Map<String, Object>> students = jdbcTemplate.queryForList("SELECT * FROM student WHERE id = ?", studentId);
-        if (students.isEmpty()) {
+        if (students.findById(studentId).isEmpty()) {
             return ResponseEntity.status(404).body(Map.of("error", "Étudiant introuvable"));
         }
         Integer already = jdbcTemplate.queryForObject(
