@@ -11,7 +11,7 @@ import hei.school.application.ExportGrades;
  * Grades export for the registrar's office (opened in Excel, semicolon separator).
  */
 @RestController
-public class CsvExport {
+public class GradesExportController {
 
     @Autowired
     private ExportGrades exportGrades;
