@@ -12,6 +12,7 @@ import hei.school.application.ExerciseRepository;
 import hei.school.application.GradeNotifications;
 import hei.school.application.GradePublished;
 import hei.school.application.StudentRepository;
+import hei.school.application.SubmissionRepository;
 import hei.school.domain.Exercise;
 import hei.school.domain.GradeRules;
 import hei.school.domain.SubmissionWindow;
@@ -40,6 +41,9 @@ public class SubmissionController {
     private StudentRepository students;
 
     @Autowired
+    private SubmissionRepository submissions;
+
+    @Autowired
     private GradeNotifications gradeNotifications;
 
     @PostMapping("/exercises/{id}/submissions")
@@ -64,9 +68,7 @@ public class SubmissionController {
         if (students.findById(studentId).isEmpty()) {
             return ResponseEntity.status(404).body(Map.of("error", "Étudiant introuvable"));
         }
-        Integer already = jdbcTemplate.queryForObject(
-                "SELECT count(*) FROM submission WHERE exercise_id = ? AND student_id = ?", Integer.class, id, studentId);
-        if (already != null && already > 0) {
+        if (submissions.existsFor(id, studentId)) {
             return ResponseEntity.status(409).body(Map.of("error", "Cet étudiant a déjà soumis cet exercice"));
         }
 
@@ -86,10 +88,7 @@ public class SubmissionController {
         }
         boolean late = window.isLate(now);
 
-        jdbcTemplate.update(
-                "INSERT INTO submission (exercise_id, student_id, content, repo_url, submitted_at) VALUES (?, ?, ?, ?, ?)",
-                id, studentId, content, repoUrl, Timestamp.valueOf(now));
-        Long submissionId = jdbcTemplate.queryForObject("SELECT max(id) FROM submission", Long.class);
+        long submissionId = submissions.save(id, studentId, content, repoUrl, now);
 
         Map<String, Object> result = new HashMap<>();
         result.put("id", submissionId);
