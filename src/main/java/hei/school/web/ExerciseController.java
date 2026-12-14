@@ -5,7 +5,6 @@ import static hei.school.web.RequestChecks.required;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import hei.school.application.CreateExercise;
 import hei.school.application.ExerciseRepository;
+import hei.school.application.NotFoundException;
 import hei.school.application.StartExercise;
 import hei.school.domain.Exercise;
 
@@ -37,17 +37,14 @@ public class ExerciseController {
     private StartExercise startExercise;
 
     @GetMapping("/exercises")
-    public List<Exercise> list() {
-        return exercises.findAll();
+    public List<ExerciseJson> list() {
+        return exercises.findAll().stream().map(ExerciseJson::of).toList();
     }
 
     @GetMapping("/exercises/{id}")
-    public ResponseEntity<?> get(@PathVariable long id) {
-        Optional<Exercise> found = exercises.findById(id);
-        if (found.isEmpty()) {
-            return ResponseEntity.status(404).body(Map.of("error", "Exercice introuvable"));
-        }
-        return ResponseEntity.ok(found.get());
+    public ExerciseJson get(@PathVariable long id) {
+        return exercises.findById(id).map(ExerciseJson::of)
+                .orElseThrow(() -> new NotFoundException("Exercice introuvable"));
     }
 
     @PostMapping("/exercises")
