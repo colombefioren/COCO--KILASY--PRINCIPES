@@ -28,6 +28,64 @@ The API responds on http://localhost:8080.
 
 **The SQL scripts are idempotent**: at every startup the schema and the demo data are created only if missing, and existing data is kept. To start from scratch, run `docker compose down` (PostgreSQL has no persistent volume, so removing the container wipes the data). The demo data is: 2 teachers, 6 students, 5 exercises and 12 submissions.
 
+## Design
+
+The code is split in three layers. **The arrows point to the business**: the web layer and the infrastructure know
+the application, the application knows the domain, the domain knows nothing. `DependencyDirectionTest` reads the
+imports of the sources and fails if an arrow points the wrong way.
+
+| Layer | Package | What lives here | May import |
+| --- | --- | --- | --- |
+| Web | `hei.school` | controllers, the exception handler, the JSON and CSV formats | application, domain |
+| Application | `hei.school.application` | one use case per action of a user, and the **ports** it needs (`StudentRepository`, `SubmissionRepository`, `ExerciseRepository`, `ExerciseStartRepository`, `GradeNotifier`) | domain, Java, `@Service` |
+| Domain | `hei.school.domain` | `Exercise`, `Student`, `Submission`, `SubmissionWindow`, `GradeRules`: the rules, in pure Java | Java only |
+| Infrastructure | `hei.school.infrastructure` | the adapters: JDBC repositories, the email and the simulated SMS | application, domain |
+
+The ports belong to the application and speak its vocabulary. The adapters implement them. This is the inversion of
+dependencies: JDBC and the mail server depend on the business, the business does not depend on them. The SQL, and so
+every column name, lives in the four JDBC repositories only.
+
+Use cases: `CreateExercise`, `StartExercise`, `SubmitExercise`, `GradeSubmission`, `ViewSubmission`,
+`ViewTranscript`, `ExportGrades`. A refused request is a business exception (`InvalidInputException`,
+`NotFoundException`, `ConflictException`, `UnprocessableException`) answered by `ApiExceptionHandler`. Time comes from
+an injected `Clock`.
+
+The design decisions and the alternatives rejected are in [`docs/adr`](docs/adr).
+
+### Adding a notification channel
+
+Write one class in `hei.school.infrastructure` that implements `GradeNotifier` and is a Spring `@Component`.
+Nothing else changes. Override `isCritical()` only if the failure of this channel must fail the request.
+
+### Where a change goes
+
+| Change | Where |
+| --- | --- |
+| the late penalty, the rounding | `GradeRules` |
+| what "late" means, the time limit of an exercise | `SubmissionWindow` |
+| a rule of a user action (who can submit, what a submission needs) | the use case of that action |
+| a column name, an SQL query | the JDBC repository of that table |
+| the text of an error, a status code | the use case, `ApiExceptionHandler` |
+| the registrar's CSV format | `GradesCsv` |
+| the shape of the transcript JSON | `TranscriptJson` |
+
+## Tests
+
+```bash
+mvn test
+```
+
+Docker must be running: the API tests start a throwaway PostgreSQL 17 with Testcontainers (no need for `compose.yaml`).
+
+- **Unit tests of the use cases** (`hei.school.application`): in-memory ports and a fixed clock, no Spring, no
+  database. The whole suite of a use case runs in about 0.1 s.
+- **Unit tests of the rules** (`hei.school.domain`): `GradeRules`, `SubmissionWindow`.
+- **API tests** (`hei.school.api`): the whole application on a real PostgreSQL, called over HTTP. They pin the
+  behavior of every endpoint (status codes, messages, grades, CSV).
+- **Golden master** (`src/test/resources/golden-master`): the answers of the read endpoints on the demo data, recorded
+  once from the code before the refactoring. See its README: the files are never regenerated.
+- **`DependencyDirectionTest`**: the layers.
+
 ## API
 
 | Method | Path | Purpose |
