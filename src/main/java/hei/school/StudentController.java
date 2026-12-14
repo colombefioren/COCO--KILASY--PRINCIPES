@@ -5,12 +5,12 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 import hei.school.application.StudentRepository;
+import hei.school.application.ViewTranscript;
 import hei.school.domain.Student;
 
 @RestController
@@ -20,7 +20,7 @@ public class StudentController {
     private StudentRepository students;
 
     @Autowired
-    private GradeReport gradeReport;
+    private ViewTranscript viewTranscript;
 
     @GetMapping("/students")
     public List<Map<String, Object>> list() {
@@ -28,12 +28,8 @@ public class StudentController {
     }
 
     @GetMapping("/students/{id}/transcript")
-    public ResponseEntity<?> transcript(@PathVariable long id) {
-        Map<String, Object> report = gradeReport.build(id);
-        if (report == null) {
-            return ResponseEntity.status(404).body(Map.of("error", "Étudiant introuvable"));
-        }
-        return ResponseEntity.ok(report);
+    public Map<String, Object> transcript(@PathVariable long id) {
+        return TranscriptJson.of(viewTranscript.of(id));
     }
 
     /** The public shape of a student: the column names of the first version of the API. */

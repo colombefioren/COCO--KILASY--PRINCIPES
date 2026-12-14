@@ -1,6 +1,7 @@
 package hei.school.application;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import hei.school.domain.Submission;
@@ -15,6 +16,9 @@ public interface SubmissionRepository {
     long save(long exerciseId, long studentId, String content, String repoUrl, LocalDateTime submittedAt);
 
     Optional<Submission> findById(long id);
+
+    /** Every submission of this student, in no particular order. */
+    List<Submission> findByStudent(long studentId);
 
     /** Records the points and the feedback of the teacher and the moment of the grading. */
     void saveGrade(long id, double points, String feedback);

@@ -2,6 +2,7 @@ package hei.school.infrastructure;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -50,6 +51,11 @@ public class JdbcSubmissionRepository implements SubmissionRepository {
     @Override
     public Optional<Submission> findById(long id) {
         return jdbcTemplate.query("SELECT * FROM submission WHERE id = ?", MAPPER, id).stream().findFirst();
+    }
+
+    @Override
+    public List<Submission> findByStudent(long studentId) {
+        return jdbcTemplate.query("SELECT * FROM submission WHERE student_id = ?", MAPPER, studentId);
     }
 
     @Override
