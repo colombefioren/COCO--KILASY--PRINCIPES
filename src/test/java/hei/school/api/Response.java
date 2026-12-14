@@ -4,7 +4,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.jayway.jsonpath.PathNotFoundException;
 
 /** What an HTTP call answered: the status code and the raw body. */
-record Response(int status, String body) {
+record Response(int status, String body, java.net.http.HttpHeaders headers) {
 
     /** Reads one value of the JSON body with a JsonPath expression such as {@code $.error}. */
     <T> T json(String path) {
@@ -19,6 +19,10 @@ record Response(int status, String body) {
         } catch (PathNotFoundException e) {
             return false;
         }
+    }
+
+    String header(String name) {
+        return headers.firstValue(name).orElse(null);
     }
 
     String error() {

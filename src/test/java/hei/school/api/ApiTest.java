@@ -73,7 +73,7 @@ abstract class ApiTest {
                 .build();
         try {
             HttpResponse<String> answer = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
-            return new Response(answer.statusCode(), answer.body());
+            return new Response(answer.statusCode(), answer.body(), answer.headers());
         } catch (IOException e) {
             throw new IllegalStateException("The call " + method + " " + path + " failed", e);
         } catch (InterruptedException e) {
