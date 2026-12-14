@@ -154,6 +154,17 @@ class GradeSubmissionApiTest extends ApiTest {
     }
 
     @Test
+    void theAnswerUsesThePointsAsSentWhileTheDatabaseKeepsTwoDecimals() {
+        Response answer = grade(FELIX_NOT_GRADED, "{\"points\": 15.555}");
+        Response detail = get("/submissions/" + FELIX_NOT_GRADED);
+
+        assertThat(answer.<Double>json("$.rawPoints")).isEqualTo(15.555);
+        assertThat(answer.<Double>json("$.grade")).isEqualTo(15.6);
+        assertThat(detail.<Double>json("$.rawPoints")).isEqualTo(15.56);
+        assertThat(detail.<Double>json("$.grade")).isEqualTo(15.6);
+    }
+
+    @Test
     void aGradedSubmissionCanBeGradedAgain() {
         Response answer = grade(ALICE_BUBBLE_SORT, "{\"points\": 10}");
 
