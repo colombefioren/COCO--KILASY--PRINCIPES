@@ -36,7 +36,7 @@ imports of the sources and fails if an arrow points the wrong way.
 
 | Layer | Package | What lives here | May import |
 | --- | --- | --- | --- |
-| Web | `hei.school.web` | controllers, the exception handler, the JSON and CSV formats | application, domain |
+| Web | `hei.school.web` | controllers, the request and response records (no map is left), the exception handler, the CSV format | application, domain |
 | Application | `hei.school.application` | one use case per action of a user, and the **ports** it needs (`StudentRepository`, `SubmissionRepository`, `ExerciseRepository`, `ExerciseStartRepository`, `GradeNotifier`) | domain, Java, `@Service` |
 | Domain | `hei.school.domain` | `Exercise`, `Student`, `Submission`, `SubmissionWindow`, `GradeRules`: the rules, in pure Java | Java only |
 | Infrastructure | `hei.school.infrastructure` | the adapters: JDBC repositories, the email and the simulated SMS | application, domain |
@@ -45,9 +45,13 @@ The ports belong to the application and speak its vocabulary. The adapters imple
 dependencies: JDBC and the mail server depend on the business, the business does not depend on them. The SQL, and so
 every column name, lives in the four JDBC repositories only.
 
+Everything is injected through constructors into `final` fields, and the objects that cross a layer are immutable
+records.
+
 Use cases: `CreateExercise`, `StartExercise`, `SubmitExercise`, `GradeSubmission`, `ViewSubmission`,
 `ViewTranscript`, `ExportGrades`. A refused request is a business exception (`InvalidInputException`,
-`NotFoundException`, `ConflictException`, `UnprocessableException`) answered by `ApiExceptionHandler`. Time comes from
+`NotFoundException`, `ConflictException`, `UnprocessableException`) answered by `ApiExceptionHandler`, which also answers 400 for an unreadable body or a wrong
+JSON type. A port says "not found" once (`getById`), not each use case. Time comes from
 an injected `Clock`.
 
 The design decisions and the alternatives rejected are in [`docs/adr`](docs/adr).

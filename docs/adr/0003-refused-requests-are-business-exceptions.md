@@ -21,5 +21,7 @@ first version of the API, pinned by the API tests.
 
 ## Consequences
 
-Checking the body of a request is still a job of the controller (is `studentId` present?). A request with a wrong
-JSON type still ends in a 500, as before: it is outside the contract of the API and not part of this exercise.
+Checking the shape of a request is the job of the web layer: the body is bound to a record (`SubmitRequest`,
+`GradeRequest`...), a left-out property is refused by `RequestChecks.required`, and a body that is missing, not
+JSON or of the wrong type is answered by the same handler with a 400 and `{"error": ...}`. The first version failed
+with a 500 on a wrong JSON type; the tests of `UnreadableRequestApiTest` pin the new answer.
