@@ -2,6 +2,7 @@ package hei.school.application;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -56,13 +57,15 @@ public class ViewTranscript {
     private final ExerciseRepository exercises;
     private final SubmissionRepository submissions;
     private final ExerciseStartRepository starts;
+    private final Clock clock;
 
     public ViewTranscript(StudentRepository students, ExerciseRepository exercises, SubmissionRepository submissions,
-                          ExerciseStartRepository starts) {
+                          ExerciseStartRepository starts, Clock clock) {
         this.students = students;
         this.exercises = exercises;
         this.submissions = submissions;
         this.starts = starts;
+        this.clock = clock;
     }
 
     public Transcript of(long studentId) {
@@ -79,7 +82,7 @@ public class ViewTranscript {
 
     private Line lineOf(Exercise exercise, Optional<Submission> submission, long studentId) {
         if (submission.isEmpty()) {
-            boolean deadlinePassed = exercise.window().hasDeadline() && exercise.deadline().isBefore(LocalDate.now());
+            boolean deadlinePassed = exercise.window().hasDeadline() && exercise.deadline().isBefore(LocalDate.now(clock));
             return new Line(exercise, deadlinePassed ? Status.NOT_HANDED_IN : Status.TO_HAND_IN, submission, false,
                     Optional.empty(), Optional.empty());
         }

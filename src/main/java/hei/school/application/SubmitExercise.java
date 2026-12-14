@@ -1,5 +1,6 @@
 package hei.school.application;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -25,13 +26,15 @@ public class SubmitExercise {
     private final StudentRepository students;
     private final SubmissionRepository submissions;
     private final ExerciseStartRepository starts;
+    private final Clock clock;
 
     public SubmitExercise(ExerciseRepository exercises, StudentRepository students, SubmissionRepository submissions,
-                          ExerciseStartRepository starts) {
+                          ExerciseStartRepository starts, Clock clock) {
         this.exercises = exercises;
         this.students = students;
         this.submissions = submissions;
         this.starts = starts;
+        this.clock = clock;
     }
 
     public Receipt submit(long exerciseId, long studentId, String content, String repoUrl) {
@@ -44,7 +47,7 @@ public class SubmitExercise {
         }
 
         SubmissionWindow window = exercise.window();
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
         if (window.isTimed()) {
             requireStartedAndNotOver(exerciseId, studentId, window, now);
         }

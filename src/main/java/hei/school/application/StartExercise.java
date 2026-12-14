@@ -1,5 +1,6 @@
 package hei.school.application;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -19,11 +20,14 @@ public class StartExercise {
     private final ExerciseRepository exercises;
     private final StudentRepository students;
     private final ExerciseStartRepository starts;
+    private final Clock clock;
 
-    public StartExercise(ExerciseRepository exercises, StudentRepository students, ExerciseStartRepository starts) {
+    public StartExercise(ExerciseRepository exercises, StudentRepository students, ExerciseStartRepository starts,
+                         Clock clock) {
         this.exercises = exercises;
         this.students = students;
         this.starts = starts;
+        this.clock = clock;
     }
 
     public Started start(long exerciseId, long studentId) {
@@ -35,7 +39,7 @@ public class StartExercise {
         students.findById(studentId).orElseThrow(() -> new NotFoundException("Étudiant introuvable"));
 
         Optional<LocalDateTime> alreadyStarted = starts.find(exerciseId, studentId);
-        LocalDateTime startedAt = alreadyStarted.orElseGet(LocalDateTime::now);
+        LocalDateTime startedAt = alreadyStarted.orElseGet(() -> LocalDateTime.now(clock));
         if (alreadyStarted.isEmpty()) {
             starts.save(exerciseId, studentId, startedAt);
         }

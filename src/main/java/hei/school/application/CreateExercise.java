@@ -1,5 +1,6 @@
 package hei.school.application;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
@@ -24,9 +25,11 @@ public class CreateExercise {
     }
 
     private final ExerciseRepository exercises;
+    private final Clock clock;
 
-    public CreateExercise(ExerciseRepository exercises) {
+    public CreateExercise(ExerciseRepository exercises, Clock clock) {
         this.exercises = exercises;
+        this.clock = clock;
     }
 
     public Exercise create(Draft draft) {
@@ -52,14 +55,14 @@ public class CreateExercise {
                 draft.durationMinutes());
     }
 
-    private static LocalDate futureDeadline(String text) {
+    private LocalDate futureDeadline(String text) {
         LocalDate deadline;
         try {
             deadline = LocalDate.parse(text);
         } catch (DateTimeParseException e) {
             throw new InvalidInputException("L'échéance doit être au format AAAA-MM-JJ");
         }
-        if (deadline.isBefore(LocalDate.now())) {
+        if (deadline.isBefore(LocalDate.now(clock))) {
             throw new InvalidInputException("L'échéance doit être dans le futur");
         }
         return deadline;
