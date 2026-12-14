@@ -119,7 +119,7 @@ public class ExerciseController {
         result.put("exerciseId", id);
         result.put("studentId", studentId);
         result.put("startedAt", startedAt);
-        result.put("durationMinutes", found.get().getDurationMinutes());
+        result.put("durationMinutes", found.get().durationMinutes());
         result.put("endsAt", found.get().window().endsAt(startedAt));
         return ResponseEntity.status(alreadyStarted.isEmpty() ? 201 : 200).body(result);
     }
