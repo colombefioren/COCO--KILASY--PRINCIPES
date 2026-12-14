@@ -72,15 +72,17 @@ public class ViewTranscript {
         Student student = students.getById(studentId);
         Map<Long, Submission> submissionByExercise = submissions.findByStudent(studentId).stream()
                 .collect(Collectors.toMap(Submission::exerciseId, Function.identity()));
+        Map<Long, LocalDateTime> startByExercise = starts.findByStudent(studentId);
 
         List<Line> lines = new ArrayList<>();
         for (Exercise exercise : exercises.findAll()) {
-            lines.add(lineOf(exercise, Optional.ofNullable(submissionByExercise.get(exercise.id())), studentId));
+            lines.add(lineOf(exercise, Optional.ofNullable(submissionByExercise.get(exercise.id())),
+                    Optional.ofNullable(startByExercise.get(exercise.id()))));
         }
         return new Transcript(student, lines, averageOf(lines));
     }
 
-    private Line lineOf(Exercise exercise, Optional<Submission> submission, long studentId) {
+    private Line lineOf(Exercise exercise, Optional<Submission> submission, Optional<LocalDateTime> start) {
         if (submission.isEmpty()) {
             boolean deadlinePassed = exercise.window().hasDeadline() && exercise.deadline().isBefore(LocalDate.now(clock));
             return new Line(exercise, deadlinePassed ? Status.NOT_HANDED_IN : Status.TO_HAND_IN, submission, false,
@@ -88,7 +90,7 @@ public class ViewTranscript {
         }
         Submission handedIn = submission.get();
         Optional<Long> minutesUsed = exercise.window().isTimed()
-                ? starts.find(exercise.id(), studentId).map(start -> minutesBetween(start, handedIn.submittedAt()))
+                ? start.map(startedAt -> minutesBetween(startedAt, handedIn.submittedAt()))
                 : Optional.empty();
         if (!handedIn.isGraded()) {
             return new Line(exercise, Status.WAITING_FOR_CORRECTION, submission, handedIn.isLate(exercise),

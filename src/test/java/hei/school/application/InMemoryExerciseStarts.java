@@ -17,6 +17,17 @@ class InMemoryExerciseStarts implements ExerciseStartRepository {
     }
 
     @Override
+    public Map<Long, LocalDateTime> findByStudent(long studentId) {
+        Map<Long, LocalDateTime> ofStudent = new HashMap<>();
+        startedAt.forEach((key, when) -> {
+            if (key.get(1) == studentId) {
+                ofStudent.put(key.get(0), when);
+            }
+        });
+        return ofStudent;
+    }
+
+    @Override
     public void save(long exerciseId, long studentId, LocalDateTime when) {
         startedAt.put(List.of(exerciseId, studentId), when);
     }
